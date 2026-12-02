@@ -1,0 +1,12 @@
+# Caddy interne au conteneur : HTTP simple, le HTTPS est géré par le Caddy du serveur.
+{
+	frankenphp
+	admin off
+	auto_https off
+}
+
+:8080 {
+	root * /app/public
+	encode zstd gzip
+	php_server
+}

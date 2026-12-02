@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+vendor
+node_modules
+compose.yaml
+Dockerfile
+.dockerignore
+database/*.sqlite
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/*
+bootstrap/cache/*.php
+tests/Fixtures

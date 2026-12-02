@@ -1,0 +1,3 @@
+# Site privé : aucune page à explorer ni à indexer
+User-agent: *
+Disallow: /

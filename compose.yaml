@@ -1,0 +1,44 @@
+# Notes pas disgracieuses — déploiement avec Docker Compose
+#   docker compose up -d --build
+# Le site écoute sur 127.0.0.1:8080 ; le Caddy du serveur s'occupe du domaine et du HTTPS.
+
+x-app: &app
+  build: .
+  image: notes-promo:latest
+  restart: unless-stopped
+  env_file: .env
+  environment: &env
+    APP_ENV: production
+    APP_DEBUG: "false"
+    DB_CONNECTION: sqlite
+    DB_DATABASE: /app/storage/database.sqlite
+    LOG_CHANNEL: stderr
+    SESSION_SECURE_COOKIE: "true"
+  volumes:
+    - donnees:/app/storage
+
+services:
+  web:
+    <<: *app
+    environment:
+      <<: *env
+      RUN_MIGRATIONS: "1"
+    ports:
+      - "127.0.0.1:8080:8080" # accessible uniquement depuis le serveur (donc via Caddy)
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Synchronisation Seafile planifiée (SEAFILE_SYNC_CRON, de 7 h à 23 h par défaut)
+  planificateur:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      disable: true
+    depends_on:
+      - web
+
+volumes:
+  donnees:
