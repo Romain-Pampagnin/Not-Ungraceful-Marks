@@ -1,6 +1,9 @@
 # Notes pas disgracieuses — déploiement avec Docker Compose
 #   docker compose up -d --build
-# Le site écoute sur 127.0.0.1:8080 ; le Caddy du serveur s'occupe du domaine et du HTTPS.
+# Le site écoute sur 127.0.0.1:NOTES_PORT (8080 par défaut) ; le Caddy du serveur s'occupe
+# du domaine et du HTTPS. Les données (base SQLite, sessions, caches) vont dans NOTES_STOCKAGE :
+# un dossier du serveur (ex. ../../data/notesPromoData) ou, par défaut, le volume Docker « donnees ».
+# Ces deux variables se règlent dans .env.
 
 x-app: &app
   build: .
@@ -15,7 +18,7 @@ x-app: &app
     LOG_CHANNEL: stderr
     SESSION_SECURE_COOKIE: "true"
   volumes:
-    - donnees:/app/storage
+    - ${NOTES_STOCKAGE:-donnees}:/app/storage
 
 services:
   web:
@@ -24,7 +27,7 @@ services:
       <<: *env
       RUN_MIGRATIONS: "1"
     ports:
-      - "127.0.0.1:8080:8080" # accessible uniquement depuis le serveur (donc via Caddy)
+      - "127.0.0.1:${NOTES_PORT:-8080}:8080" # accessible uniquement depuis le serveur (donc via Caddy)
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/up"]
       interval: 30s
