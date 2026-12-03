@@ -1,192 +1,193 @@
-# Notes de la promo — Laravel
+<!-- ILLUSTRATION : logo du projet (par exemple assets/logo.png), à créer -->
+<p align="center"><img alt="logo de Notes pas disgracieuses" src="assets/logo.png" width="450"></p>
 
-Récupère les relevés de notes PDF (ZGestion) d'un dossier Seafile, les enregistre
-en base et affiche :
+# Notes pas disgracieuses
 
-- **les statistiques de la promo** par UE, matière ou évaluation (moyenne, médiane,
-  quartiles, min, max, écart-type, part ≥ 10, histogramme) ;
-- **le relevé d'un étudiant** à partir de son numéro d'anonymat, comparé à tout
-  son semestre ;
-- **la composition des UE** : chaque matière est rattachée aux UE où elle compte,
-  avec son coefficient (fichier `config/ue.php`).
+> *Un site web qui récupère automatiquement les relevés de notes provisoires de ma promotion, et les transforme en statistiques lisibles : moyenne, médiane, répartition des notes et position de chacun par rapport au reste de la promo.*
 
-Chaque statistique ne porte que sur les étudiants notés pour cet élément : les
-effectifs varient d'une évaluation à l'autre. ABI compte 0 ; ABJ, dispenses et
-notes en attente sont exclus.
+---
+## Présentation du projet
 
-## Installation
+**Not Ungraceful Marks** est un projet personnel développé pendant ma deuxième année de BUT informatique à l'IUT Robert Schuman.<br>
+Au cours du semestre, nos relevés de notes provisoires sont déposés dans un dossier Seafile partagé avec la promotion : un PDF par étudiant, nommé d'après son numéro d'anonymat. Chaque relevé indique nos notes et notre rang, mais pas comment se répartissent les notes du reste de la promo. Pour situer ses résultats, il fallait ouvrir les PDF un par un.<br>
+J'ai donc développé un site qui :
+- télécharge les relevés depuis Seafile, toutes les heures, et ne récupère que ceux qui ont changé
+- lit les PDF et enregistre les notes dans une base de données
+- calcule les statistiques de la promo par UE, par matière et par évaluation
+- affiche le relevé d'un étudiant en le comparant au reste de la promo
+- prévient par e-mail quand une nouvelle note est publiée
 
-Ces fichiers se déposent dans un projet Laravel neuf (11 ou plus récent).
+Les objectifs que je me suis fixés :
+- découvrir un framework web côté serveur (Laravel)
+- extraire des données structurées depuis des documents PDF
+- déployer une application avec Docker sur mon propre serveur
+- traiter des données personnelles avec soin, en tenant compte du RGPD
+<!-- À COMPLÉTER : ajuster ou compléter ces objectifs -->
 
-```bash
-laravel new notes-promo        # ou : composer create-project laravel/laravel notes-promo
-cd notes-promo
-# copier le contenu de ce dossier à la racine du projet (les fichiers s'ajoutent ;
-# routes/web.php et routes/console.php sont remplacés)
+<br>
+
+| Informations           |                                                                                                                                                                                                                       |
+|------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Durée de développement | <!-- À COMPLÉTER : par exemple « 3 jours, en décembre 2026 » -->                                                                                                                                                      |
+| Taille de l'équipe     | projet développé seul, avec l'assistance de Claude Code                                                                                                                                                              |
+| Technologies utilisées | langages : PHP, SQL, HTML, CSS, JavaScript <br>frameworks et bibliothèques : Laravel 13, Blade <br>outils : SQLite, pdftotext (Poppler), Docker Compose, FrankenPHP, Caddy, API Seafile, Brevo (envoi d'e-mails), Claude Code |
+
+<br>
+
+<!-- ILLUSTRATION : GIF de démonstration (connexion, statistiques de la promo, puis « Mon relevé »).
+     Toutes les captures : base de démonstration (php artisan notes:demo, NOTES_DEMO=true), numéro A900001 -->
+<p align="center"><img alt="démonstration du site" src="assets/demo.gif" width="800px"></p>
+
+---
+## Description des fonctionnalités
+
+### Récupération automatique des relevés
+
+Le site interroge l'API de Seafile toutes les heures, de 7 h à 23 h. Il compare chaque PDF à l'empreinte enregistrée lors du passage précédent et ne télécharge que les relevés nouveaux ou modifiés. Un relevé modifié remplace entièrement ses anciennes notes, puisque les relevés sont provisoires et évoluent au fil du semestre.<br>
+L'heure du dernier passage est affichée en haut du site.
+
+### Lecture des relevés PDF
+
+Les relevés sont générés par le logiciel de scolarité ZGestion et ne contiennent que du texte mis en page. L'outil `pdftotext` extrait chaque mot avec sa position sur la page, et le programme reconstitue les lignes et les colonnes du tableau pour retrouver, pour chaque évaluation : la note, le coefficient, le rang officiel et les mentions particulières (absence justifiée ou non, dispense, note en attente…).
+
+<!-- ILLUSTRATION : extrait d'un relevé PDF à côté du résultat dans le site (données floutées) -->
+
+### Statistiques de la promo
+
+Pour chaque UE, matière ou évaluation, le site affiche le nombre de notes, la moyenne, la médiane, les quartiles, le minimum, le maximum, l'écart-type et la part des notes supérieures ou égales à 10.<br>
+Une barre résume la répartition de chaque ligne sur 20. En cliquant sur une ligne, on ouvre un histogramme détaillé, avec une tranche par point. Les tableaux peuvent être triés par colonne et filtrés par code ou intitulé.
+
+<!-- ILLUSTRATION : page « Statistiques de la promo », avec l'histogramme d'une ligne ouvert -->
+
+### Mon relevé
+
+L'étudiant saisit son numéro d'anonymat et voit chacune de ses notes face à celles de la promo : moyenne, médiane, écart à la moyenne, part de la promo devant laquelle il se situe, et position sur la barre de répartition.
+
+<!-- ILLUSTRATION : page « Mon relevé » -->
+
+### Composition des UE
+
+Une note d'UE dépend de plusieurs matières, chacune avec son propre coefficient. À partir du tableau des coefficients fourni par le département, le site rattache chaque matière aux UE où elle compte. Chaque UE est suivie des matières qui la composent, et chaque matière porte des étiquettes `UE 3.2 ×17` qui indiquent son poids. Pour chaque UE, le site indique aussi quelle part des coefficients a déjà été notée.
+
+<!-- ILLUSTRATION : bloc d'une UE avec ses matières et leurs coefficients -->
+
+### Alertes de nouvelles notes
+
+Depuis l'onglet « Mon relevé », chacun peut demander à recevoir un e-mail quand une nouvelle note est publiée. Une note est considérée comme publiée quand elle apparaît dans plus de la moitié des relevés de la promo. Chaque note n'est annoncée qu'une fois.
+
+<!-- ILLUSTRATION : case à cocher, puis e-mail reçu -->
+
+### Connexion par lien e-mail
+
+Le site n'a pas de mot de passe : on saisit son adresse universitaire et on reçoit un lien de connexion à usage unique. Seules les adresses que j'ai autorisées peuvent se connecter.
+
+### Thème clair et sombre
+
+Un bouton du bandeau permet de passer du thème clair au thème sombre. Le choix est mémorisé dans le navigateur.
+
+<!-- ILLUSTRATION : la même page en thème clair et en thème sombre -->
+
+---
+## Confidentialité
+
+Les relevés contiennent des données personnelles, même s'ils ne portent que des numéros d'anonymat. J'ai donc fait plusieurs choix pour les protéger :
+- aucun relevé ni aucune note ne figure dans ce dépôt : les tests du lecteur PDF s'appuient sur des fichiers conservés hors de git
+- le site n'est accessible qu'aux adresses autorisées et n'est pas indexé par les moteurs de recherche
+- le numéro d'anonymat n'apparaît jamais dans les adresses des pages, ni dans les journaux du serveur
+- aucun compte n'est créé : l'adresse e-mail n'est conservée que pour les personnes qui activent les alertes, et elle est effacée dès qu'elles les désactivent
+- le site ne fait appel à aucun service tiers depuis le navigateur (la police est hébergée sur le serveur)
+- les captures d'écran de ce README sont réalisées sur une base de démonstration, remplie de notes fictives générées par la commande `php artisan notes:demo`
+
+<!-- À COMPLÉTER : préciser le cadre d'utilisation actuel (par exemple « usage personnel, en attente de l'accord de l'IUT pour l'ouvrir à la promo ») -->
+
+---
+## Installer le programme
+
+Le site a été conçu pour les relevés de ma promotion : il a besoin d'un accès au dossier Seafile qui les contient, et sa lecture des PDF repose sur la mise en page des relevés ZGestion.<br>
+Pour le déployer avec Docker :
+
+- prérequis : Docker et Docker Compose, et un reverse proxy pour le HTTPS (Caddy, par exemple)
+- cloner le dépôt dans un terminal : `git clone https://github.com/Romain-Pampagnin/Not-Ungraceful-Marks.git`
+- se déplacer dans le répertoire : `cd Not-Ungraceful-Marks`
+- créer le fichier de configuration : `cp .env.production.example .env`, puis le remplir
+- lancer le site : `docker compose up -d --build`
+
+L'installation en local, la configuration détaillée et le déploiement sont décrits dans la [documentation technique](docs/TECHNIQUE.md).
+
+---
+## Architecture du projet
+
+Seuls les dossiers propres au projet sont détaillés ; les autres sont ceux d'un projet Laravel classique.
+
+```
+.
+├── app
+│   ├── Console/Commands
+│   │   ├── CreerDemo.php               # commande « notes:demo » : base de démonstration fictive
+│   │   └── SynchroniserNotes.php       # commande « notes:sync » : synchronisation, puis alertes
+│   ├── Http
+│   │   ├── Controllers                 # pages : connexion, statistiques, relevé, alertes
+│   │   └── Middleware                  # accès réservé, blocage de l'indexation
+│   ├── Mail                            # e-mails : lien de connexion, nouvelles notes
+│   ├── Models                          # Etudiant, Releve, Element, Note, Synchronisation, Abonnement
+│   └── Services
+│       ├── Annonces/AnnonceNotes.php   # détection des notes nouvellement publiées
+│       ├── Bulletin                    # lecture des relevés PDF et enregistrement en base
+│       ├── Seafile                     # API Seafile et détection des PDF modifiés
+│       └── Stats                       # statistiques et composition des UE
+├── config
+│   ├── acces.php                       # domaines et adresses autorisés
+│   ├── seafile.php                     # accès à Seafile et planning de synchronisation
+│   └── ue.php                          # coefficients des matières dans chaque UE
+├── database/migrations                 # structure de la base de données
+├── docker
+│   ├── Caddyfile                       # serveur web interne au conteneur
+│   └── entrypoint.sh                   # préparation au démarrage du conteneur
+├── docs
+│   └── TECHNIQUE.md                    # documentation technique
+├── public
+│   ├── css/notes.css                   # style (thèmes clair et sombre)
+│   ├── fonts                           # police Inter, hébergée localement
+│   └── js/notes.js                     # histogrammes, tri, filtre, changement de thème
+├── resources/views                     # pages et e-mails (gabarits Blade)
+├── routes
+│   ├── console.php                     # planification de la synchronisation
+│   └── web.php                         # pages du site
+├── tests                               # tests unitaires et fonctionnels
+├── .env.production.example             # modèle de configuration
+├── compose.yaml                        # conteneurs « web » et « planificateur »
+└── Dockerfile                          # image de production (FrankenPHP)
 ```
 
-1. Enregistrer le fournisseur de services dans `bootstrap/providers.php` :
-   ```php
-   return [
-       App\Providers\AppServiceProvider::class,
-       App\Providers\NotesServiceProvider::class,
-   ];
-   ```
-2. Ajouter les variables de `.env.example.notes` à votre `.env` et les remplir.
-3. Installer `pdftotext` sur le serveur : `sudo apt install poppler-utils`
-   (macOS : `brew install poppler`).
-4. Créer les tables, puis lancer une première synchronisation :
-   ```bash
-   php artisan migrate
-   php artisan notes:sync
-   php artisan serve
-   ```
+---
+## Limites et axes d'amélioration
 
-## Déploiement (Docker Compose + Caddy)
+- la lecture des PDF dépend de la mise en page des relevés ZGestion : un changement de format demanderait d'adapter le lecteur
+- les relevés sont récupérés avec mon propre compte Seafile ; un lien de partage dédié serait plus propre
+- le tableau des coefficients des UE est saisi à la main, semestre par semestre
+- les autorisations d'accès se gèrent en modifiant un fichier de configuration sur le serveur ; une page d'administration serait plus pratique
+- les e-mails d'alerte sont génériques : pour y indiquer la note de chacun, il faudrait relier une adresse e-mail à un numéro d'anonymat, ce que j'ai voulu éviter
 
-L'image (`Dockerfile`, basée sur FrankenPHP) contient PHP 8.5, `pdftotext` et le
-code ; elle sert `public/` en HTTP sur `127.0.0.1:8080`. Le Caddy du serveur
-gère le domaine et le HTTPS. Deux conteneurs : `web` (le site, qui applique les
-migrations au démarrage) et `planificateur` (synchronisation Seafile planifiée).
-La base SQLite, les sessions et les caches sont dans le volume `donnees`.
+<!-- À COMPLÉTER : autres limites ou idées d'évolution -->
 
-Sur le serveur :
+---
+## Retour d'expérience
 
-```bash
-git clone … /srv/notes && cd /srv/notes      # ou copie du dossier (sans .env, vendor, database.sqlite)
-cp .env.production.example .env && chmod 600 .env
-docker compose run --rm --no-deps web php artisan key:generate --show   # → APP_KEY
-# remplir .env (APP_KEY, APP_URL, Seafile, Brevo, ACCES_ADRESSES)
-docker compose up -d --build
-docker compose exec planificateur php artisan notes:sync                  # premier import
-```
+<!-- À COMPLÉTER : ton retour d'expérience. Pistes :
+     - ce que ce projet t'a apporté par rapport aux SAE (projet personnel, besoin réel, utilisateurs réels)
+     - ce que tu as appris : Laravel, lecture de PDF, Docker, Caddy, DNS, envoi d'e-mails, RGPD
+     - la façon dont tu as travaillé avec un assistant IA : ce que tu lui as confié, ce que tu as dû comprendre, vérifier ou décider toi-même
+     - les difficultés rencontrées (par exemple le déploiement : clé d'application manquante, enregistrement DNS)
+-->
 
-Dans le Caddyfile du serveur :
+---
+## Crédits et licence
 
-```
-notes.ton-domaine.fr {
-	reverse_proxy 127.0.0.1:8080
-}
-```
+- IUT Robert Schuman, département informatique : relevés de notes et tableau des coefficients (non inclus dans ce dépôt)
+- [Laravel](https://laravel.com) et [FrankenPHP](https://frankenphp.dev) : frameworks et serveur d'application
+- Police [Inter](https://rsms.me/inter/) : distribuée sous licence SIL Open Font License, voir [public/fonts/Inter-OFL.txt](public/fonts/Inter-OFL.txt)
+- Claude Code (Anthropic) : assistance au développement
 
-Si Caddy tourne lui-même dans Docker, `127.0.0.1` ne désigne pas le serveur :
-mettre les deux projets sur un même réseau Docker et utiliser
-`reverse_proxy web:8080` (et retirer la ligne `ports` de `compose.yaml`).
+Distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE) pour plus d'informations.
 
-Laravel fait confiance aux en-têtes `X-Forwarded-*` (adresse du visiteur,
-HTTPS), car le port n'est joignable que depuis le serveur. Avec Cloudflare,
-laisser l'enregistrement du site en « DNS only » (nuage gris) : sinon Caddy ne
-voit que les adresses de Cloudflare.
-
-Mise à jour du code : `git pull && docker compose up -d --build`.
-Sauvegarde : `docker compose cp web:/app/storage/database.sqlite ./sauvegarde.sqlite`.
-Journaux : `docker compose logs -f`.
-
-## Mise à jour des notes
-
-`php artisan notes:sync` interroge l'API Seafile, compare chaque PDF à
-l'empreinte enregistrée (taille + date de modification, ou identifiant du
-fichier en mode compte) et ne retélécharge que les relevés nouveaux ou modifiés.
-Un relevé modifié remplace entièrement ses anciennes notes.
-`php artisan notes:sync --force` réimporte tout.
-
-La commande est planifiée dans `routes/console.php` (toutes les 15 minutes par
-défaut, variable `SEAFILE_SYNC_CRON`). Sur le serveur, il faut la tâche cron
-habituelle de Laravel :
-
-```
-* * * * * cd /chemin/du/projet && php artisan schedule:run >> /dev/null 2>&1
-```
-
-Chaque passage est journalisé dans la table `synchronisations` ; la date du
-dernier passage s'affiche en haut du site et sert à invalider le cache des
-statistiques.
-
-## Arborescence
-
-```
-app/
-  Console/Commands/SynchroniserNotes.php   commande « notes:sync »
-  Http/Controllers/PromotionController.php statistiques de la promo
-  Http/Controllers/ReleveController.php    relevé d'un étudiant
-  Models/                                  Etudiant, Releve, Element, Note, Synchronisation
-  Providers/NotesServiceProvider.php       injection des services, données du bandeau
-  Services/Seafile/SeafileClient.php       API Seafile (lien de partage ou compte)
-  Services/Seafile/SynchronisationNotes.php détection des PDF modifiés + import
-  Services/Bulletin/BulletinParser.php     lecture d'un relevé PDF (pdftotext -bbox)
-  Services/Bulletin/BulletinImporter.php   enregistrement en base
-  Services/Stats/Statistiques.php          calculs + cache
-  Services/Stats/CompositionUe.php         rattachement matières ↔ UE
-  Support/Format.php                       formatage des nombres pour les vues
-config/seafile.php
-config/ue.php                              coefficients des matières par UE
-database/migrations/                       5 tables
-public/css/notes.css, public/js/notes.js   style, histogrammes, tri, filtre
-resources/views/                           layouts, promotion, releve, partials
-routes/web.php, routes/console.php
-tests/Unit/                                tests du lecteur PDF et des statistiques
-```
-
-## Modèle de données
-
-| Table | Rôle |
-|---|---|
-| `etudiants` | un numéro d'anonymat |
-| `releves` | un PDF importé : étudiant, année, semestre, parcours, empreinte Seafile |
-| `elements` | ce qui est noté : `ue`, `matiere`, `sous_moyenne` (Écrit…), `evaluation` (avec coefficient et matière parente) |
-| `notes` | une valeur par relevé et par élément, avec statut, rang et effectif officiels |
-| `synchronisations` | journal des passages sur Seafile |
-
-## Correspondance matières / UE
-
-`config/ue.php` reprend le tableau des coefficients (S3 et S4) : pour chaque
-matière, le coefficient qu'elle a dans chaque UE. Les codes du tableau sont
-rapprochés de ceux des relevés sans tenir compte des espaces ni des accents :
-`S3.01` = « SAÉ 3.1A », `S4.A.01` = « SAÉ 4.1A », `PPP` = « PPP3 ».
-Une matière absente du tableau (Portfolio en S3, SAE libre) n'est rattachée à
-aucune UE. Les tests vérifient que chaque UE totalise 100.
-
-## Accès réservé
-
-Toutes les pages demandent une connexion. On saisit une adresse d'un domaine
-autorisé (`ACCES_DOMAINES`, par défaut `etu.unistra.fr`) et on reçoit un lien à
-usage unique, valable `ACCES_LIEN_MINUTES` minutes. Le lien mène à un bouton
-« Me connecter » (les antivirus de messagerie ouvrent les liens : un clic direct
-consommerait le jeton). Aucun compte n'est créé : l'adresse n'est gardée que dans
-la session (`SESSION_LIFETIME`, 7 jours).
-
-Pour l'envoi des e-mails, renseigner `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`,
-`MAIL_USERNAME`, `MAIL_PASSWORD` et `MAIL_FROM_ADDRESS` dans `.env`. En local,
-`MAIL_MAILER=log` écrit les e-mails dans `storage/logs/laravel.log`.
-
-Le numéro d'anonymat est envoyé en POST puis gardé en session : il n'apparaît
-ni dans les adresses, ni dans l'historique, ni dans les journaux du serveur.
-Les moteurs de recherche sont tenus à l'écart (`robots.txt`, en-tête
-`X-Robots-Tag`, balise `meta robots`). La police Inter (licence OFL) est servie
-depuis `public/fonts/`, sans appel à un service extérieur.
-
-## Alertes de nouvelles notes
-
-Dans l'onglet « Mon relevé », une case permet de recevoir un e-mail quand une
-nouvelle note est publiée. Une note (évaluation, ou matière notée sans évaluation
-détaillée) est considérée comme publiée quand elle figure dans plus de la moitié
-des relevés de son semestre. La vérification a lieu après chaque `notes:sync` ;
-chaque note n'est annoncée qu'une fois (`elements.annoncee_le`). Au tout premier
-passage, les notes déjà publiées sont enregistrées sans envoyer d'e-mail.
-
-Seules les adresses abonnées (table `abonnements`) et encore autorisées
-(`ACCES_ADRESSES`) reçoivent l'e-mail ; décocher la case efface l'adresse.
-Le code se trouve dans `app/Services/Annonces/AnnonceNotes.php`.
-
-## Points d'attention
-
-- **Confidentialité** : toute personne connectée (donc tout étudiant de
-  l'université, pas seulement la promo) peut afficher un relevé si elle connaît
-  le numéro d'anonymat, comme dans le dossier Seafile. Les envois de numéro sont
-  limités à 30 par minute et par adresse IP pour freiner les essais au hasard.
-- **Fixtures de test** : les tests du lecteur PDF utilisent
-  `tests/Fixtures/*.bbox.html`, de vrais relevés qui ne sont pas publiés avec le
-  dépôt. Sans ces fichiers, ces tests sont ignorés.
-- **Format des PDF** : le lecteur repose sur la mise en page ZGestion actuelle
-  (colonnes Résultat / Précisions / Note / Rang, filigrane en grand). Si le format
-  change, les tests unitaires le signaleront.
+© 2026 Romain Pampagnin
