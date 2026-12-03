@@ -35,7 +35,10 @@ return [
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),
-            'database' => env('DB_DATABASE', database_path('database.sqlite')),
+            // NOTES_DEMO=true : base de démonstration (php artisan notes:demo), données fictives
+            'database' => env('NOTES_DEMO', false)
+                ? database_path('demo.sqlite')
+                : env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
             'busy_timeout' => null,
