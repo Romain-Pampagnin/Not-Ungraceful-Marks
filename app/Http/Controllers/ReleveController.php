@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Abonnement;
 use App\Models\Element;
 use App\Models\Etudiant;
 use App\Models\Releve;
@@ -39,7 +40,11 @@ class ReleveController extends Controller
 
         $anonymat = (string) $request->session()->get('anonymat', '');
         $tout = (bool) ($donnees['tout'] ?? false);
-        $vue = compact('anonymat', 'tout') + ['releve' => null, 'erreur' => null];
+        $vue = compact('anonymat', 'tout') + [
+            'releve' => null,
+            'erreur' => null,
+            'abonne' => Abonnement::where('email', $request->session()->get('etudiant'))->exists(),
+        ];
 
         if ($anonymat === '') {
             return view('releve.show', $vue);

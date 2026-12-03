@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Annonces\AnnonceNotes;
 use App\Services\Seafile\SynchronisationNotes;
 use Illuminate\Console\Command;
 
@@ -11,7 +12,7 @@ class SynchroniserNotes extends Command
 
     protected $description = 'Récupère les relevés PDF sur Seafile et met à jour la base de notes';
 
-    public function handle(SynchronisationNotes $synchro): int
+    public function handle(SynchronisationNotes $synchro, AnnonceNotes $annonces): int
     {
         $this->info('Synchronisation avec Seafile…');
 
@@ -27,6 +28,11 @@ class SynchroniserNotes extends Command
 
         foreach ($sync->erreurs ?? [] as $erreur) {
             $this->error($erreur);
+        }
+
+        // Nouvelles notes publiées pour la promo : e-mail aux abonnés
+        if ($sync->statut !== 'echec') {
+            $annonces->verifier(fn (string $ligne) => $this->line('  '.$ligne));
         }
 
         return $sync->statut === 'echec' ? self::FAILURE : self::SUCCESS;

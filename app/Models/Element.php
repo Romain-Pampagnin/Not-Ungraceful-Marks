@@ -20,7 +20,7 @@ class Element extends Model
 
     protected function casts(): array
     {
-        return ['coefficient' => 'float'];
+        return ['coefficient' => 'float', 'annoncee_le' => 'datetime'];
     }
 
     public function parent(): BelongsTo

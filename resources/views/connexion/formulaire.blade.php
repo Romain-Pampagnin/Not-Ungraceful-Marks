@@ -22,7 +22,7 @@
                 <button type="submit">Recevoir le lien</button>
             </form>
             @error('email')<p class="msg">{{ $message }}</p>@enderror
-            <p class="aide note-email">Votre adresse sert uniquement à vous envoyer le lien et à garder votre session ouverte : aucun compte n'est créé.</p>
+            <p class="aide note-email">Votre adresse sert à vous envoyer le lien et à garder votre session ouverte : aucun compte n'est créé. Elle n'est conservée que si vous activez les alertes de nouvelles notes.</p>
         @endif
     </div>
 @endsection

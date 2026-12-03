@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbonnementController;
 use App\Http\Controllers\ConnexionController;
 use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\ReleveController;
@@ -24,4 +25,7 @@ Route::middleware(EtudiantConnecte::class)->group(function () {
     Route::post('/releve', [ReleveController::class, 'choisir'])
         ->middleware('throttle:30,1') // freine l'essai de numéros au hasard
         ->name('releve.choisir');
+
+    // Case « me prévenir par e-mail des nouvelles notes »
+    Route::post('/alertes', [AbonnementController::class, 'basculer'])->name('alertes');
 });

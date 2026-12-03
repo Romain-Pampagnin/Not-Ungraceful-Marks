@@ -165,6 +165,19 @@ Les moteurs de recherche sont tenus à l'écart (`robots.txt`, en-tête
 `X-Robots-Tag`, balise `meta robots`). La police Inter (licence OFL) est servie
 depuis `public/fonts/`, sans appel à un service extérieur.
 
+## Alertes de nouvelles notes
+
+Dans l'onglet « Mon relevé », une case permet de recevoir un e-mail quand une
+nouvelle note est publiée. Une note (évaluation, ou matière notée sans évaluation
+détaillée) est considérée comme publiée quand elle figure dans plus de la moitié
+des relevés de son semestre. La vérification a lieu après chaque `notes:sync` ;
+chaque note n'est annoncée qu'une fois (`elements.annoncee_le`). Au tout premier
+passage, les notes déjà publiées sont enregistrées sans envoyer d'e-mail.
+
+Seules les adresses abonnées (table `abonnements`) et encore autorisées
+(`ACCES_ADRESSES`) reçoivent l'e-mail ; décocher la case efface l'adresse.
+Le code se trouve dans `app/Services/Annonces/AnnonceNotes.php`.
+
 ## Points d'attention
 
 - **Confidentialité** : toute personne connectée (donc tout étudiant de

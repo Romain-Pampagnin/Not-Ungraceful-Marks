@@ -23,6 +23,23 @@
         @if ($tout)<input type="hidden" name="tout" value="1">@endif
     </form>
 
+    <form class="alertes" method="post" action="{{ route('alertes') }}" data-alertes>
+        @csrf
+        <input type="hidden" name="actif" value="0">
+        <label class="case">
+            <input type="checkbox" name="actif" value="1" @checked($abonne)>
+            <span>
+                <b>Me prévenir par e-mail quand une nouvelle note est publiée</b>
+                <small>Une note est considérée comme publiée quand plus de la moitié de la promo l'a reçue.
+                    Votre adresse n'est conservée que tant que la case est cochée.</small>
+            </span>
+        </label>
+        <noscript><button type="submit">Enregistrer</button></noscript>
+    </form>
+    @if (session('abonnement'))
+        <p class="ok" role="status">{{ session('abonnement') }}</p>
+    @endif
+
     @if ($erreur)
         <p class="msg">{{ $erreur }}</p>
     @elseif (! $releve)

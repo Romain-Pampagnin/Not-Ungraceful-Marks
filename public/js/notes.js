@@ -84,6 +84,9 @@
   $$('form[data-auto] select').forEach(s => s.addEventListener('change', () => s.form.submit()));
   $$('form[data-anonymat] select').forEach(s => s.addEventListener('change', () => { if (s.form.anonymat.value) s.form.submit(); }));
 
+  /* Case « alertes e-mail » : enregistrée dès qu'on la coche ou décoche */
+  $$('form[data-alertes] input[type=checkbox]').forEach(c => c.addEventListener('change', () => c.form.submit()));
+
   /* Bascule clair / sombre, mémorisée dans ce navigateur */
   const racine = document.documentElement;
   $$('[data-theme-toggle]').forEach(btn => {
