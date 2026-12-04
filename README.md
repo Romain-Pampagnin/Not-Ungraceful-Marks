@@ -9,27 +9,40 @@
 ## Présentation du projet
 
 **Not Ungraceful Marks** est un projet personnel développé pendant ma deuxième année de BUT informatique à l'IUT Robert Schuman.<br>
-Au cours du semestre, nos relevés de notes provisoires sont déposés dans un dossier Seafile partagé avec la promotion : un PDF par étudiant, nommé d'après son numéro d'anonymat. Chaque relevé indique nos notes et notre rang, mais pas comment se répartissent les notes du reste de la promo. Pour situer ses résultats, il fallait ouvrir les PDF un par un.<br>
-J'ai donc développé un site qui :
-- télécharge les relevés depuis Seafile, toutes les heures, et ne récupère que ceux qui ont changé
-- lit les PDF et enregistre les notes dans une base de données
-- calcule les statistiques de la promo par UE, par matière et par évaluation
-- affiche le relevé d'un étudiant en le comparant au reste de la promo
-- prévient par e-mail quand une nouvelle note est publiée
 
-Les objectifs que je me suis fixés :
-- découvrir un framework web côté serveur (Laravel)
+#### Problématique
+
+Changement de locaux et soucis d'infrastructure rendant impossible la consultation en ligne de nos notes.
+
+#### Solution actuellement mise en place
+
+Après plusieurs mois, mise en place d'un système D :
+- chaque étudiant.e récupère sur l'intranet de l'université son numéro d'anonymat (valable pour le semestre en cours)
+- un dossier en ligne accessible à toute la promotion met à disposition les relevés de notes au format PDF
+- chaque étudiant.e doit consulter le PDF correspondant à son numéro d'anonymat
+- les PDF sont mis à jour lors d'ajout de nouvelles notes
+
+#### Améliorations proposées
+
+- fournir une interface ergonomique permettant à un.e étudiant.e de consulter ses notes, nécessitant simplment de fournir le numéro d'anonymat du relevé à consulter
+- aggréger la totalité des notes du dossier en ligne dans une base de données
+- effectuer des statistiques de base et rendre leur consultation fluide et intuitive
+
+---
+## Objectifs et contraintes
+
+- approfondir mon apprentissage du framework Laravel
 - extraire des données structurées depuis des documents PDF
 - déployer une application avec Docker sur mon propre serveur
 - traiter des données personnelles avec soin, en tenant compte du RGPD
-<!-- À COMPLÉTER : ajuster ou compléter ces objectifs -->
+- découvrir pour la première fois la conception et le développement assisté par Intelligence Artificielle
 
 <br>
 
 | Informations           |                                                                                                                                                                                                                       |
 |------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Durée de développement | <!-- À COMPLÉTER : par exemple « 3 jours, en décembre 2026 » -->                                                                                                                                                      |
-| Taille de l'équipe     | projet développé seul, avec l'assistance de Claude Code                                                                                                                                                              |
+| Durée de développement | entre 6 et 7 heures                                                                                                                                                      |
+| Taille de l'équipe     | projet développé seul, code écrit en totalité par Claude Code                                                                                                                                      |
 | Technologies utilisées | langages : PHP, SQL, HTML, CSS, JavaScript <br>frameworks et bibliothèques : Laravel 13, Blade <br>outils : SQLite, pdftotext (Poppler), Docker Compose, FrankenPHP, Caddy, API Seafile, Brevo (envoi d'e-mails), Claude Code |
 
 <br>
@@ -43,7 +56,7 @@ Les objectifs que je me suis fixés :
 
 ### Récupération automatique des relevés
 
-Le site interroge l'API de Seafile toutes les heures, de 7 h à 23 h. Il compare chaque PDF à l'empreinte enregistrée lors du passage précédent et ne télécharge que les relevés nouveaux ou modifiés. Un relevé modifié remplace entièrement ses anciennes notes, puisque les relevés sont provisoires et évoluent au fil du semestre.<br>
+Le site interroge le dossier en ligne toutes les heures, de 7 h à 23 h. Il compare chaque PDF à l'empreinte enregistrée lors du passage précédent et ne télécharge que les relevés nouveaux ou modifiés. Un relevé modifié remplace entièrement ses anciennes notes, puisque les relevés sont provisoires et évoluent au fil du semestre.<br>
 L'heure du dernier passage est affichée en haut du site.
 
 ### Lecture des relevés PDF
