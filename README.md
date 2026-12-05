@@ -1,14 +1,14 @@
-<!-- ILLUSTRATION : logo du projet (par exemple assets/logo.png), à créer -->
-<p align="center"><img alt="logo de Notes pas disgracieuses" src="assets/logo.png" width="450"></p>
+<p align="center"><img alt="logo de Not Ungraceful Marks" src="assets/logo.png" width="450"></p>
 
-# Notes pas disgracieuses
+# Not Ungraceful Marks
 
-> *Un site web qui récupère automatiquement les relevés de notes provisoires de ma promotion, et les transforme en statistiques lisibles : moyenne, médiane, répartition des notes et position de chacun par rapport au reste de la promo.*
+> *Un site web né de la frustration provoquée par un accès aux notes d'abord impossible, puis complexe et peu ergonomique.*
 
 ---
 ## Présentation du projet
 
 **Not Ungraceful Marks** est un projet personnel développé pendant ma deuxième année de BUT informatique à l'IUT Robert Schuman.<br>
+Le site récupère automatiquement les relevés de notes provisoires de ma promotion, et les transforme en statistiques lisibles : moyenne, médiane, répartition des notes et position de chacun par rapport au reste de la promo.
 
 #### Problématique
 
@@ -17,38 +17,37 @@ Changement de locaux et soucis d'infrastructure rendant impossible la consultati
 #### Solution actuellement mise en place
 
 Après plusieurs mois, mise en place d'un système D :
-- chaque étudiant.e récupère sur l'intranet de l'université son numéro d'anonymat (valable pour le semestre en cours)
-- un dossier en ligne accessible à toute la promotion met à disposition les relevés de notes au format PDF
-- chaque étudiant.e doit consulter le PDF correspondant à son numéro d'anonymat
-- les PDF sont mis à jour lors d'ajout de nouvelles notes
+- Chaque étudiant.e récupère sur l'intranet de l'université son numéro d'anonymat (valable pour le semestre en cours).
+- Un dossier en ligne accessible à toute la promotion met à disposition les relevés de notes au format PDF.
+- Chaque étudiant.e doit consulter le PDF correspondant à son numéro d'anonymat.
+- Les PDF sont mis à jour lors d'ajout de nouvelles notes.
 
 #### Améliorations proposées
 
-- fournir une interface ergonomique permettant à un.e étudiant.e de consulter ses notes, nécessitant simplment de fournir le numéro d'anonymat du relevé à consulter
-- aggréger la totalité des notes du dossier en ligne dans une base de données
-- effectuer des statistiques de base et rendre leur consultation fluide et intuitive
+- Proposer une interface ergonomique permettant à un.e étudiant.e de consulter ses notes, nécessitant simplement de fournir le numéro d'anonymat du relevé à consulter.
+- Agréger la totalité des notes du dossier en ligne dans une base de données.
+- Calculer des statistiques de base et rendre leur consultation fluide et intuitive.
+- Visualiser les statistiques de la promotion complète, et le positionnement d'un.e étudiant.e au sein de la promotion.
 
 ---
 ## Objectifs et contraintes
 
-- approfondir mon apprentissage du framework Laravel
-- extraire des données structurées depuis des documents PDF
-- déployer une application avec Docker sur mon propre serveur
-- traiter des données personnelles avec soin, en tenant compte du RGPD
-- découvrir pour la première fois la conception et le développement assisté par Intelligence Artificielle
+- Développer un site internet en utilisant le framework Laravel.
+- Analyser, évaluer et formaliser les besoins utilisateur.
+- Déployer une application avec Docker sur mon propre serveur.
+- Traiter des données personnelles avec soin, en tenant compte du RGPD.
+- Découvrir pour la première fois la conception et le développement entièrement assistés par intelligence artificielle.
 
 <br>
 
-| Informations           |                                                                                                                                                                                                                       |
-|------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Durée de développement | entre 6 et 7 heures                                                                                                                                                      |
-| Taille de l'équipe     | projet développé seul, code écrit en totalité par Claude Code                                                                                                                                      |
-| Technologies utilisées | langages : PHP, SQL, HTML, CSS, JavaScript <br>frameworks et bibliothèques : Laravel 13, Blade <br>outils : SQLite, pdftotext (Poppler), Docker Compose, FrankenPHP, Caddy, API Seafile, Brevo (envoi d'e-mails), Claude Code |
+| Informations           |                                                                   |
+|------------------------|-------------------------------------------------------------------|
+| Durée de développement | entre 6 et 7 heures, en décembre 2026                             |
+| Taille de l'équipe     | projet développé seul <br>code écrit en totalité par Claude Code  |
+| Technologies utilisées | langages : PHP, SQL, HTML, CSS, JavaScript <br>frameworks et bibliothèques : Laravel 13, Blade <br>base de données : SQLite <br>outils : pdftotext (Poppler), Docker Compose, FrankenPHP, Caddy<br>services : API Seafile Brevo (envoi d'e-mails) |
 
 <br>
 
-<!-- ILLUSTRATION : GIF de démonstration (connexion, statistiques de la promo, puis « Mon relevé »).
-     Toutes les captures : base de démonstration (php artisan notes:demo, NOTES_DEMO=true), numéro A900001 -->
 <p align="center"><img alt="démonstration du site" src="assets/demo.gif" width="800px"></p>
 
 ---
@@ -56,76 +55,88 @@ Après plusieurs mois, mise en place d'un système D :
 
 ### Récupération automatique des relevés
 
-Le site interroge le dossier en ligne toutes les heures, de 7 h à 23 h. Il compare chaque PDF à l'empreinte enregistrée lors du passage précédent et ne télécharge que les relevés nouveaux ou modifiés. Un relevé modifié remplace entièrement ses anciennes notes, puisque les relevés sont provisoires et évoluent au fil du semestre.<br>
-L'heure du dernier passage est affichée en haut du site.
+- Le site interroge le dossier en ligne toutes les heures, de 7 h à 23 h, heure de Paris. 
+- Il compare chaque PDF à l'empreinte enregistrée lors du passage précédent et ne télécharge que les relevés nouveaux ou modifiés. 
+- Un relevé modifié remplace entièrement ses anciennes notes, puisque les relevés sont provisoires et évoluent au fil du semestre.
+- L'heure du dernier passage est affichée en haut du site.
 
 ### Lecture des relevés PDF
 
-Les relevés sont générés par le logiciel de scolarité ZGestion et ne contiennent que du texte mis en page. L'outil `pdftotext` extrait chaque mot avec sa position sur la page, et le programme reconstitue les lignes et les colonnes du tableau pour retrouver, pour chaque évaluation : la note, le coefficient, le rang officiel et les mentions particulières (absence justifiée ou non, dispense, note en attente…).
-
-<!-- ILLUSTRATION : extrait d'un relevé PDF à côté du résultat dans le site (données floutées) -->
+- Les relevés sont générés par le logiciel de scolarité ZGestion et ne contiennent que du texte mis en page. 
+- L'outil `pdftotext` extrait chaque mot avec sa position sur la page.
+- Le programme reconstitue les lignes et les colonnes du tableau pour retrouver, pour chaque évaluation : la note, le coefficient, le rang officiel et les mentions particulières (absence justifiée ou non, dispense, note en attente…).
 
 ### Statistiques de la promo
 
-Pour chaque UE, matière ou évaluation, le site affiche le nombre de notes, la moyenne, la médiane, les quartiles, le minimum, le maximum, l'écart-type et la part des notes supérieures ou égales à 10.<br>
-Une barre résume la répartition de chaque ligne sur 20. En cliquant sur une ligne, on ouvre un histogramme détaillé, avec une tranche par point. Les tableaux peuvent être triés par colonne et filtrés par code ou intitulé.
+- Pour chaque UE, matière ou évaluation, le site affiche le nombre de notes, la moyenne, la médiane, les quartiles, le minimum, le maximum, l'écart-type et la part des notes supérieures ou égales à 10.
+- Une barre résume la répartition de chaque ligne sur 20. 
+- En cliquant sur une ligne, on ouvre un histogramme détaillé, avec une tranche par point. Les tableaux peuvent être triés par colonne et filtrés par code ou intitulé.
 
-<!-- ILLUSTRATION : page « Statistiques de la promo », avec l'histogramme d'une ligne ouvert -->
+<p align="center"><img alt="Onglet statistiques de la promo avec détails de certaines matières" src="readme_img/stats_promo_matieres2.png" width="800px"></p>
+<details>
+<summary>Autres captures d'écran pour cette fonctionnalité</summary>
+<p align="center"><i>Liste complète par matière</i></p>
+<p align="center"><img alt="Onglet statistiques de la promo sans détail" src="readme_img/stats_promo_matieres.png" width="800px"></p>
+
+<p align="center"><i>Liste complète par matière, incluant les matières ne comportant pas encore de note</i></p>
+<p align="center"><img alt="Onglet statistiques de la promo en incluant les matières sans note" src="readme_img/stats_promo_matieres3.png" width="800px"></p>
+
+<p align="center"><i>Aperçu du mode sombre</i></p>
+<p align="center"><img alt="Onglet statistiques de la promo en mode sombre" src="readme_img/stats_promo_sombre.png" width="800px"></p>
+</details>
+<br>
 
 ### Mon relevé
 
-L'étudiant saisit son numéro d'anonymat et voit chacune de ses notes face à celles de la promo : moyenne, médiane, écart à la moyenne, part de la promo devant laquelle il se situe, et position sur la barre de répartition.
+L'étudiant.e saisit son numéro d'anonymat et voit chacune de ses notes et le comparatif par rapport à celles de la promo : moyenne, médiane, écart à la moyenne, part de la promo devant laquelle il/elle se situe, et position sur la barre de répartition.
 
-<!-- ILLUSTRATION : page « Mon relevé » -->
+<p align="center"><img alt="Onglet mon relevé en mode sombre" src="readme_img/releve_sombre.png" width="800px"></p>
 
 ### Composition des UE
 
 Une note d'UE dépend de plusieurs matières, chacune avec son propre coefficient. À partir du tableau des coefficients fourni par le département, le site rattache chaque matière aux UE où elle compte. Chaque UE est suivie des matières qui la composent, et chaque matière porte des étiquettes `UE 3.2 ×17` qui indiquent son poids. Pour chaque UE, le site indique aussi quelle part des coefficients a déjà été notée.
 
-<!-- ILLUSTRATION : bloc d'une UE avec ses matières et leurs coefficients -->
+<p align="center"><i>Liste des UE, permettant d'accéder aux matières les composant</i></p>
+<p align="center"><img alt="Composition de chaque UE" src="readme_img/stats_promo_ue.png" width="800px"></p>
+<p align="center"><i>Pour chaque matière, les UE dans lesquelles elle intervient sont listées</i></p>
+<p align="center"><img alt="Coefficients des matières au sein des UE" src="readme_img/stats_promo_ue_detail.png" width="800px"></p>
 
 ### Alertes de nouvelles notes
 
-Depuis l'onglet « Mon relevé », chacun peut demander à recevoir un e-mail quand une nouvelle note est publiée. Une note est considérée comme publiée quand elle apparaît dans plus de la moitié des relevés de la promo. Chaque note n'est annoncée qu'une fois.
+- Depuis l'onglet « Mon relevé », chaque étudiant.e peut demander à recevoir un e-mail quand une nouvelle note est publiée. 
+- Une note est considérée comme publiée quand elle apparaît dans plus de la moitié des relevés de la promo. 
+- Chaque nouvelle note n'est annoncée qu'une fois.
 
-<!-- ILLUSTRATION : case à cocher, puis e-mail reçu -->
+<p align="center"><img alt="Option alerte nouvelle note non cochée" src="readme_img/releve_connect.png" width=400> 
+<img alt="Option alerte nouvelle note cochée" src="readme_img/releve_connect2.png" width=400>
+</p>
 
 ### Connexion par lien e-mail
 
-Le site n'a pas de mot de passe : on saisit son adresse universitaire et on reçoit un lien de connexion à usage unique. Seules les adresses que j'ai autorisées peuvent se connecter.
+- Le site ne stocke aucun mot de passe ni de compte : l'étudiant.e saisit son adresse universitaire pour recevoir un lien de connexion à usage unique.
+- Seules des adresses en `@etu.unistra.fr` peuvent recevoir le lien de connexion.
+- Ces adresses sont autorisées et ajoutées manuellement une par une, par l'administrateur.
+
+<p align="center"><i>Écran d'accueil du site</i></p>
+<p align="center"><img alt="Écran d'accueil du site, masquant les données derrière une authentification via lien de connexion par e-mail" src="readme_img/connexion.png" width="800px"></p>
 
 ### Thème clair et sombre
 
 Un bouton du bandeau permet de passer du thème clair au thème sombre. Le choix est mémorisé dans le navigateur.
 
-<!-- ILLUSTRATION : la même page en thème clair et en thème sombre -->
-
 ---
 ## Confidentialité
 
 Les relevés contiennent des données personnelles, même s'ils ne portent que des numéros d'anonymat. J'ai donc fait plusieurs choix pour les protéger :
-- aucun relevé ni aucune note ne figure dans ce dépôt : les tests du lecteur PDF s'appuient sur des fichiers conservés hors de git
-- le site n'est accessible qu'aux adresses autorisées et n'est pas indexé par les moteurs de recherche
-- le numéro d'anonymat n'apparaît jamais dans les adresses des pages, ni dans les journaux du serveur
-- aucun compte n'est créé : l'adresse e-mail n'est conservée que pour les personnes qui activent les alertes, et elle est effacée dès qu'elles les désactivent
-- le site ne fait appel à aucun service tiers depuis le navigateur (la police est hébergée sur le serveur)
-- les captures d'écran de ce README sont réalisées sur une base de démonstration, remplie de notes fictives générées par la commande `php artisan notes:demo`
+- Aucun relevé ni aucune note ne figure dans ce dépôt : les tests du lecteur PDF s'appuient sur des fichiers conservés hors de git.
+- Le site n'est accessible qu'aux adresses autorisées et n'est pas indexé par les moteurs de recherche.
+- Le numéro d'anonymat n'apparaît jamais dans les adresses des pages, ni dans les journaux du serveur.
+- Aucun compte n'est créé : l'adresse e-mail n'est conservée que pour les personnes qui activent les alertes, et elle est effacée dès qu'elles les désactivent.
+- Le site ne fait appel à aucun service tiers depuis le navigateur (la police est hébergée sur le serveur).
+- Les adresses e-mail transitent par Brevo, qui fournit le service SMTP pour l'envoi des e-mails de connexion et de notification en cas de nouvelle note.
+- Les captures d'écran de ce README sont réalisées sur une base de démonstration, remplie de notes fictives générées par la commande `php artisan notes:demo`.
 
-<!-- À COMPLÉTER : préciser le cadre d'utilisation actuel (par exemple « usage personnel, en attente de l'accord de l'IUT pour l'ouvrir à la promo ») -->
-
----
-## Installer le programme
-
-Le site a été conçu pour les relevés de ma promotion : il a besoin d'un accès au dossier Seafile qui les contient, et sa lecture des PDF repose sur la mise en page des relevés ZGestion.<br>
-Pour le déployer avec Docker :
-
-- prérequis : Docker et Docker Compose, et un reverse proxy pour le HTTPS (Caddy, par exemple)
-- cloner le dépôt dans un terminal : `git clone https://github.com/Romain-Pampagnin/Not-Ungraceful-Marks.git`
-- se déplacer dans le répertoire : `cd Not-Ungraceful-Marks`
-- créer le fichier de configuration : `cp .env.production.example .env`, puis le remplir
-- lancer le site : `docker compose up -d --build`
-
-L'installation en local, la configuration détaillée et le déploiement sont décrits dans la [documentation technique](docs/TECHNIQUE.md).
+Actuellement, le site est réservé à mon usage personnel, ainsi qu'à celui de quelques camarades de promotion.
 
 ---
 ## Architecture du projet
@@ -175,31 +186,39 @@ Seuls les dossiers propres au projet sont détaillés ; les autres sont ceux d'u
 ---
 ## Limites et axes d'amélioration
 
-- la lecture des PDF dépend de la mise en page des relevés ZGestion : un changement de format demanderait d'adapter le lecteur
-- les relevés sont récupérés avec mon propre compte Seafile ; un lien de partage dédié serait plus propre
-- le tableau des coefficients des UE est saisi à la main, semestre par semestre
-- les autorisations d'accès se gèrent en modifiant un fichier de configuration sur le serveur ; une page d'administration serait plus pratique
-- les e-mails d'alerte sont génériques : pour y indiquer la note de chacun, il faudrait relier une adresse e-mail à un numéro d'anonymat, ce que j'ai voulu éviter
-
-<!-- À COMPLÉTER : autres limites ou idées d'évolution -->
+- La lecture des PDF dépend de la mise en page des relevés ZGestion : un changement de format demanderait d'adapter le lecteur.
+- Le tableau des coefficients des UE est saisi à la main, semestre par semestre.
+- Les autorisations d'accès se gèrent en modifiant un fichier de configuration sur le serveur ; une page d'administration serait plus pratique.
+- Les e-mails d'alerte sont génériques : pour y indiquer la note de chacun, il faudrait relier une adresse e-mail à un numéro d'anonymat, ce que j'ai voulu éviter.
+- L'actualisation heure par heure est peut-être excessive : une actualisation quotidienne suffirait très probablement.
 
 ---
 ## Retour d'expérience
 
-<!-- À COMPLÉTER : ton retour d'expérience. Pistes :
-     - ce que ce projet t'a apporté par rapport aux SAE (projet personnel, besoin réel, utilisateurs réels)
-     - ce que tu as appris : Laravel, lecture de PDF, Docker, Caddy, DNS, envoi d'e-mails, RGPD
-     - la façon dont tu as travaillé avec un assistant IA : ce que tu lui as confié, ce que tu as dû comprendre, vérifier ou décider toi-même
-     - les difficultés rencontrées (par exemple le déploiement : clé d'application manquante, enregistrement DNS)
--->
+#### Usage de l'IA
+
+Ce projet a été pour moi l'occasion d'expérimenter le "vibe coding". Je n'avais auparavant jamais utilisé d'intelligence artificielle autrement que pour de la résolution de bugs ou pour effectuer des tâches répétitives et chronophages. <br>
+Sur ce projet, j'avais les principales fonctionnalités en tête, et je me suis contenté de les expliquer, le plus précisément possible, au modèle d'IA utilisé. Mon objectif était de déployer le site le plus vite possible, tout en économisant mon temps pour pouvoir me consacrer à mes révisions et à mes SAE en cours.<br>
+Je n'ai pas proposé d'architecture pour la base de données, j'ai simplement fourni mon propre relevé de notes ainsi que les tableaux de répartition des UE et des coefficients à l'IA.<br>
+Concernant la partie graphique (notamment la visualisation des statistiques), j'ai laissé l'IA proposer un modèle de base, que je lui ai fait modifier jusqu'à ce qu'il corresponde à ce que j'attendais.<br>
+J'ai été impressionné par la vitesse de mise en oeuvre et la fluidité de développement dont l'IA fait preuve. C'était grisant de voir les fonctionnalités être ajoutées au fur et à mesure, et de voir le site se construire à vue d'oeil. <br>
+Sur mes précédents projets (SAE, projets tutorés ou personnels), j'avais tout réalisé à la main, et je n'avais pas encore conscience de la puissance de l'IA et du changement de paradigme en cours au sein du métier de développeur. Il m'apparaît de façon claire qu'une part croissante de mon futur métier sera orientée vers l'aspect fonctionnel et la relation avec le client, plutôt que vers l'aspect uniquement technique.
+
+#### RGPD et confidentialité
+
+Il s'agit de mon premier projet "ouvert", qui dépasse le cadre strictement personnel et qui gère des données ne m'appartenant pas.<br> 
+J'ai appliqué les notions enseignées au BUT concernant les données personnelles et les aspects légaux autant que possible, mais j'ai été confronté à mon manque d'expérience pratique sur ce sujet. Ce projet aura été l'occasion de prendre conscience, de façon concrète, de l'importance des principes abordés en cours, et de les appliquer en respectant le privacy by design tout au long du développement et de la mise en production.<br>
+J'ai consulté plusieurs professeurs pour être certain des limites légales et de mon périmètre d'action, ce qui a donné lieu à des échanges très intéressants.
 
 ---
 ## Crédits et licence
 
-- IUT Robert Schuman, département informatique : relevés de notes et tableau des coefficients (non inclus dans ce dépôt)
-- [Laravel](https://laravel.com) et [FrankenPHP](https://frankenphp.dev) : frameworks et serveur d'application
-- Police [Inter](https://rsms.me/inter/) : distribuée sous licence SIL Open Font License, voir [public/fonts/Inter-OFL.txt](public/fonts/Inter-OFL.txt)
-- Claude Code (Anthropic) : assistance au développement
+- IUT Robert Schuman, département informatique : relevés de notes et tableau des coefficients (non inclus dans ce dépôt).
+- [Laravel](https://laravel.com) et [FrankenPHP](https://frankenphp.dev) : frameworks et serveur d'application.
+- Police [Inter](https://rsms.me/inter/) : distribuée sous licence SIL Open Font License, voir [public/fonts/Inter-OFL.txt](public/fonts/Inter-OFL.txt).
+- Claude Code (Anthropic) : rédaction du code.
+- Dépendances : SQLite, Poppler (pdftotext).
+- Service tier : Brevo.
 
 Distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE) pour plus d'informations.
 
