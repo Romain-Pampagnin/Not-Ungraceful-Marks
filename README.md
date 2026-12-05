@@ -161,40 +161,79 @@ Seuls les dossiers propres au projet sont détaillés ; les autres sont ceux d'u
 .
 ├── app
 │   ├── Console/Commands
-│   │   ├── CreerDemo.php               # commande « notes:demo » : base de démonstration fictive
-│   │   └── SynchroniserNotes.php       # commande « notes:sync » : synchronisation, puis alertes
+│   │   ├── CreerDemo.php                   # commande « notes:demo » : base de démonstration fictive
+│   │   └── SynchroniserNotes.php           # commande « notes:sync » : synchronisation, puis alertes
 │   ├── Http
-│   │   ├── Controllers                 # pages : connexion, statistiques, relevé, alertes
-│   │   └── Middleware                  # accès réservé, blocage de l'indexation
-│   ├── Mail                            # e-mails : lien de connexion, nouvelles notes
-│   ├── Models                          # Etudiant, Releve, Element, Note, Synchronisation, Abonnement
-│   └── Services
-│       ├── Annonces/AnnonceNotes.php   # détection des notes nouvellement publiées
-│       ├── Bulletin                    # lecture des relevés PDF et enregistrement en base
-│       ├── Seafile                     # API Seafile et détection des PDF modifiés
-│       └── Stats                       # statistiques et composition des UE
+│   │   ├── Controllers
+│   │   │   ├── AbonnementController.php    # case « me prévenir des nouvelles notes »
+│   │   │   ├── ConnexionController.php     # connexion par lien envoyé par e-mail
+│   │   │   ├── PromotionController.php     # statistiques de la promo
+│   │   │   └── ReleveController.php        # relevé d'un étudiant
+│   │   └── Middleware
+│   │       ├── EtudiantConnecte.php        # pages réservées aux adresses autorisées
+│   │       └── SansIndexation.php          # blocage des moteurs de recherche
+│   ├── Mail
+│   │   ├── LienConnexion.php               # e-mail contenant le lien de connexion
+│   │   └── NouvellesNotes.php              # e-mail d'alerte de nouvelles notes
+│   ├── Models                              # Abonnement, Element, Etudiant, Note, Releve, Synchronisation
+│   ├── Providers
+│   │   └── NotesServiceProvider.php        # configuration des services du projet
+│   ├── Services
+│   │   ├── Annonces
+│   │   │   └── AnnonceNotes.php            # détection des notes nouvellement publiées
+│   │   ├── Bulletin
+│   │   │   ├── BulletinImporter.php        # enregistrement d'un relevé en base
+│   │   │   └── BulletinParser.php          # lecture d'un relevé PDF (pdftotext)
+│   │   ├── Seafile
+│   │   │   ├── SeafileClient.php           # appels à l'API Seafile
+│   │   │   ├── SeafileFichier.php          # description d'un PDF du dossier Seafile
+│   │   │   └── SynchronisationNotes.php    # détection des PDF nouveaux ou modifiés
+│   │   └── Stats
+│   │       ├── CompositionUe.php           # rattachement des matières aux UE
+│   │       └── Statistiques.php            # moyenne, médiane, quartiles, écart-type…
+│   └── Support
+│       └── Format.php                      # affichage des nombres et des pourcentages
 ├── config
-│   ├── acces.php                       # domaines et adresses autorisés
-│   ├── seafile.php                     # accès à Seafile et planning de synchronisation
-│   └── ue.php                          # coefficients des matières dans chaque UE
-├── database/migrations                 # structure de la base de données
+│   ├── acces.php                           # domaines et adresses autorisés à se connecter
+│   ├── seafile.php                         # accès à Seafile et planning de synchronisation
+│   ├── ue.php                              # coefficients des matières dans chaque UE
+│   └── …                                   # configuration standard de Laravel
+├── database
+│   └── migrations                          # structure de la base de données (SQLite)
 ├── docker
-│   ├── Caddyfile                       # serveur web interne au conteneur
-│   └── entrypoint.sh                   # préparation au démarrage du conteneur
+│   ├── Caddyfile                           # serveur web interne au conteneur
+│   └── entrypoint.sh                       # préparation au démarrage du conteneur
 ├── docs
-│   └── TECHNIQUE.md                    # documentation technique
+│   └── TECHNIQUE.md                        # documentation technique
 ├── public
-│   ├── css/notes.css                   # style (thèmes clair et sombre)
-│   ├── fonts                           # police Inter, hébergée localement
-│   └── js/notes.js                     # histogrammes, tri, filtre, changement de thème
-├── resources/views                     # pages et e-mails (gabarits Blade)
+│   ├── css
+│   │   └── notes.css                       # style du site (thèmes clair et sombre)
+│   ├── fonts                               # police Inter, hébergée localement (licence OFL)
+│   ├── js
+│   │   └── notes.js                        # histogrammes, tri, filtre, changement de thème
+│   ├── index.php                           # point d'entrée du site
+│   └── robots.txt                          # interdit l'exploration par les moteurs de recherche
+├── readme_img                              # captures d'écran de ce README (base de démonstration)
+├── resources/views
+│   ├── connexion                           # demande et confirmation du lien de connexion
+│   ├── layouts                             # gabarit commun (bandeau, onglets, thème)
+│   ├── mail                                # e-mails (versions HTML et texte)
+│   ├── partials                            # éléments réutilisés : barres, histogrammes, étiquettes d'UE
+│   ├── promotion                           # page « Statistiques de la promo »
+│   └── releve                              # page « Mon relevé »
 ├── routes
-│   ├── console.php                     # planification de la synchronisation
-│   └── web.php                         # pages du site
-├── tests                               # tests unitaires et fonctionnels
-├── .env.production.example             # modèle de configuration
-├── compose.yaml                        # conteneurs « web » et « planificateur »
-└── Dockerfile                          # image de production (FrankenPHP)
+│   ├── console.php                         # planification de la synchronisation
+│   └── web.php                             # pages du site
+├── tests
+│   ├── Feature                             # tests fonctionnels : connexion, alertes, démonstration
+│   ├── Fixtures
+│   │   └── README.md                       # relevés de référence (non publiés)
+│   └── Unit                                # tests unitaires : statistiques, UE, lecture des PDF
+├── .env.production.example                 # modèle de configuration
+├── compose.yaml                            # conteneurs « web » et « planificateur »
+├── Dockerfile                              # image de production (FrankenPHP)
+├── LICENSE
+└── README.md
 ```
 
 ---
