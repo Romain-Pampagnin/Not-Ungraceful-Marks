@@ -139,6 +139,20 @@ Les relevés contiennent des données personnelles, même s'ils ne portent que d
 Actuellement, le site est réservé à mon usage personnel, ainsi qu'à celui de quelques camarades de promotion.
 
 ---
+## Installer le programme
+
+Le site a été conçu pour les relevés de ma promotion : il a besoin d'un accès au dossier Seafile qui les contient, et sa lecture des PDF repose sur la mise en page des relevés ZGestion.<br>
+Pour le déployer avec Docker :
+
+- prérequis : Docker et Docker Compose, et un reverse proxy pour le HTTPS (Caddy, par exemple)
+- cloner le dépôt dans un terminal : `git clone https://github.com/Romain-Pampagnin/Not-Ungraceful-Marks.git`
+- se déplacer dans le répertoire : `cd Not-Ungraceful-Marks`
+- créer le fichier de configuration : `cp .env.production.example .env`, puis le remplir
+- lancer le site : `docker compose up -d --build`
+
+L'installation en local, la configuration détaillée et le déploiement sont décrits dans la [documentation technique](docs/TECHNIQUE.md).
+
+---
 ## Architecture du projet
 
 Seuls les dossiers propres au projet sont détaillés ; les autres sont ceux d'un projet Laravel classique.
