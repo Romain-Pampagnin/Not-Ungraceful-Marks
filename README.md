@@ -44,7 +44,7 @@ Après plusieurs mois, mise en place d'un système D :
 |------------------------|-------------------------------------------------------------------|
 | Durée de développement | entre 6 et 7 heures, en décembre 2026                             |
 | Taille de l'équipe     | projet développé seul <br>code écrit en totalité par Claude Code  |
-| Technologies utilisées | langages : PHP, SQL, HTML, CSS, JavaScript <br>frameworks et bibliothèques : Laravel 13, Blade <br>base de données : SQLite <br>outils : pdftotext (Poppler), Docker Compose, FrankenPHP, Caddy<br>services : API Seafile Brevo (envoi d'e-mails) |
+| Technologies utilisées | langages : PHP, SQL, HTML, CSS, JavaScript <br>frameworks et bibliothèques : Laravel 13, Blade <br>base de données : SQLite <br>outils : pdftotext (Poppler), Docker Compose, FrankenPHP, Caddy<br>services : API Seafile, Brevo (envoi d'e-mails) |
 
 ---
 ## Description des fonctionnalités
@@ -132,7 +132,9 @@ Les relevés contiennent des données personnelles, même s'ils ne portent que d
 - Les adresses e-mail transitent par Brevo, qui fournit le service SMTP pour l'envoi des e-mails de connexion et de notification en cas de nouvelle note.
 - Les captures d'écran de ce README sont réalisées sur une base de démonstration, remplie de notes fictives générées par la commande `php artisan notes:demo`.
 
-Actuellement, le site est réservé à mon usage personnel, ainsi qu'à celui de quelques camarades de promotion.
+Ces mesures ont été conçues avec l'IA et discutées avec des professeurs. Je ne les ai donc pas auditées moi-même (voir "Retour d'expérience").
+
+Actuellement, le site est réservé à mon usage personnel, ainsi qu'à celui de quelques camarades de promotion. 
 
 ---
 ## Installer le programme
@@ -239,7 +241,8 @@ Seuls les dossiers propres au projet sont détaillés ; les autres sont ceux d'u
 - Le tableau des coefficients des UE est saisi à la main, semestre par semestre.
 - Les autorisations d'accès se gèrent en modifiant un fichier de configuration sur le serveur ; une page d'administration serait plus pratique.
 - Les e-mails d'alerte sont génériques : pour y indiquer la note de chacun, il faudrait relier une adresse e-mail à un numéro d'anonymat, ce que j'ai voulu éviter.
-- L'actualisation heure par heure est peut-être excessive : une actualisation quotidienne suffirait très probablement.
+- L'actualisation heure par heure est peut-être excessive : une actualisation quotidienne suffirait très probablemen (ce qui est l'avis des professeurs consultés sur ce projet).
+- Le code et les tests n'ont pas été relus ni vérifiés par mes soins.
 
 ---
 ## Retour d'expérience
@@ -255,7 +258,7 @@ Sur mes précédents projets (SAE, projets tutorés ou personnels), j'avais tout
 
 #### Décisions et cahier des charges
 
-J'ai calqué les besoins utilisateur sur les miens, et sur ceux que mes camarades de promotions pouvaient avoir. Le site visait au départ toute ma promotion. Par souci de respect du RGPD, j'en ai finalement limité l'accès à un petit groupe de moins de 10 personnes. Les règles d'accès ont été élaborées au fil du développement, en échangeant avec Claude Code, y compris sur la partie légale. J'ai choisi le modèle actuel à partir de ses réponses et de ses propositions, que j'ai évalué avec des professeurs de ma formation que j'ai consulté.<br>
+J'ai calqué les besoins utilisateur sur les miens, et sur ceux que mes camarades de promotion pouvaient avoir. Le site visait au départ toute ma promotion. Par souci de respect du RGPD, j'en ai finalement limité l'accès à un petit groupe de moins de 10 personnes. Les règles d'accès ont été élaborées au fil du développement, en échangeant avec Claude Code, y compris sur la partie légale. J'ai choisi le modèle actuel à partir de ses réponses et de ses propositions. J'ai ensuite évalué ce modèle avec des professeurs de ma formation, que j'ai consultés de mon propre chef.<br>
 J'ai fait moi-même le choix de la fréquence de synchronisation. Elle s'est révélée excessive : en échangeant avec des professeurs, il est apparu qu'une actualisation par jour suffisait.<br>
 J'ai réalisé moi-même les étapes concrètes de la mise en ligne (configuration du SMTP, configuration du DNS, déploiement sur mon serveur privé), sur les conseils de l'IA. La conception, le code, la base de données et l'interface ont été produits par Claude Code.
 
@@ -279,7 +282,7 @@ J'ai consulté plusieurs professeurs pour être certain des limites légales et 
 - Police [Inter](https://rsms.me/inter/) : distribuée sous licence SIL Open Font License, voir [public/fonts/Inter-OFL.txt](public/fonts/Inter-OFL.txt).
 - Claude Code (Anthropic) : rédaction du code.
 - Dépendances : SQLite, Poppler (pdftotext).
-- Service tier : Brevo.
+- Service tiers : Brevo.
 
 Distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE) pour plus d'informations.
 
