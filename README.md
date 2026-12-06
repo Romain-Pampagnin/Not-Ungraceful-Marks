@@ -1,4 +1,4 @@
-<p align="center"><img alt="logo de Not Ungraceful Marks" src="assets/logo.png" width="450"></p>
+<p align="center"><img alt="logo de Not Ungraceful Marks" src="readme_img/readme_logo.png" width="800"></p>
 
 # Not Ungraceful Marks
 
@@ -45,10 +45,6 @@ Après plusieurs mois, mise en place d'un système D :
 | Durée de développement | entre 6 et 7 heures, en décembre 2026                             |
 | Taille de l'équipe     | projet développé seul <br>code écrit en totalité par Claude Code  |
 | Technologies utilisées | langages : PHP, SQL, HTML, CSS, JavaScript <br>frameworks et bibliothèques : Laravel 13, Blade <br>base de données : SQLite <br>outils : pdftotext (Poppler), Docker Compose, FrankenPHP, Caddy<br>services : API Seafile Brevo (envoi d'e-mails) |
-
-<br>
-
-<p align="center"><img alt="démonstration du site" src="assets/demo.gif" width="800px"></p>
 
 ---
 ## Description des fonctionnalités
@@ -256,6 +252,18 @@ Je n'ai pas proposé d'architecture pour la base de données, j'ai simplement fo
 Concernant la partie graphique (notamment la visualisation des statistiques), j'ai laissé l'IA proposer un modèle de base, que je lui ai fait modifier jusqu'à ce qu'il corresponde à ce que j'attendais.<br>
 J'ai été impressionné par la vitesse de mise en oeuvre et la fluidité de développement dont l'IA fait preuve. C'était grisant de voir les fonctionnalités être ajoutées au fur et à mesure, et de voir le site se construire à vue d'oeil. <br>
 Sur mes précédents projets (SAE, projets tutorés ou personnels), j'avais tout réalisé à la main, et je n'avais pas encore conscience de la puissance de l'IA et du changement de paradigme en cours au sein du métier de développeur. Il m'apparaît de façon claire qu'une part croissante de mon futur métier sera orientée vers l'aspect fonctionnel et la relation avec le client, plutôt que vers l'aspect uniquement technique.
+
+#### Décisions et cahier des charges
+
+J'ai calqué les besoins utilisateur sur les miens, et sur ceux que mes camarades de promotions pouvaient avoir. Le site visait au départ toute ma promotion. Par souci de respect du RGPD, j'en ai finalement limité l'accès à un petit groupe de moins de 10 personnes. Les règles d'accès ont été élaborées au fil du développement, en échangeant avec Claude Code, y compris sur la partie légale. J'ai choisi le modèle actuel à partir de ses réponses et de ses propositions, que j'ai évalué avec des professeurs de ma formation que j'ai consulté.<br>
+J'ai fait moi-même le choix de la fréquence de synchronisation. Elle s'est révélée excessive : en échangeant avec des professeurs, il est apparu qu'une actualisation par jour suffisait.<br>
+J'ai réalisé moi-même les étapes concrètes de la mise en ligne (configuration du SMTP, configuration du DNS, déploiement sur mon serveur privé), sur les conseils de l'IA. La conception, le code, la base de données et l'interface ont été produits par Claude Code.
+
+#### Limites du vibe coding
+
+La collaboration avec l'IA s'est très bien passée : j'ai surtout apporté des corrections, principalement sur l'aspect visuel, et aucun problème bloquant n'est apparu. Cela ne prouve pas pour autant que le projet est correct : je n'ai relu ni le code ni les tests, et je n'ai pas vérifié moi-même les mesures de confidentialité décrites plus haut.<br>
+Je ne suis pas en mesure aujourd'hui de corriger un bug seul, ni d'expliquer précisément le fonctionnement de certaines fonctionnalités. Par exemple, si le format des relevés changeait, je devrais transmettre les nouveaux relevés à Claude Code pour adapter le lecteur de PDF. Je dépends donc de l'outil pour maintenir le site.<br>
+Avec du recul, j'aurais dû relire au moins les parties critiques (gestion des accès, journaux, envoi des e-mails), lancer les tests et me faire expliquer le code. Je ne l'ai pas fait par manque de temps, et je ne suis pas certain de le faire sur ce projet. En attendant, l'accès reste limité à un petit groupe de camarades.
 
 #### RGPD et confidentialité
 
